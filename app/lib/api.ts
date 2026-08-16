@@ -8,6 +8,15 @@ export async function fetchAPI<T>(
   });
 
   if (!res.ok) {
+    if (
+      res.status === 401 &&
+      typeof window !== "undefined" &&
+      !endpoint.startsWith("/auth")
+    ) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "/login";
+    }
     let errorMessage = `Failed to fetch data from ${endpoint}`;
     try {
       const errorData = await res.json();
